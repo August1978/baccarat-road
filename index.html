@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>百家乐路子手机分析器</title>
+  <style>
+    :root {
+      --ink: #102c29;
+      --muted: #71817c;
+      --line: #d8e0dc;
+      --bg: #eff5f2;
+      --green: #2d6b56;
+      --red: #ef4a4f;
+      --blue: #4266ff;
+      --gold: #b98c2f;
+      --soft-green: #edf8f2;
+      --soft-red: #fff0f1;
+      --soft-gold: #fff8e7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    .app {
+      width: min(100%, 720px);
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #fff;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: max(16px, env(safe-area-inset-top)) 18px 14px;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 5px;
+    }
+
+    .brand strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 27px;
+      line-height: 1.15;
+    }
+
+    main {
+      padding: 16px 14px 32px;
+    }
+
+    .card {
+      margin-bottom: 14px;
+      padding: 14px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 21px;
+    }
+
+    .photo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button,
+    .file-label {
+      min-height: 48px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 0 14px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .primary,
+    .file-label {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .danger {
+      border-color: #e9b6b9;
+      color: #b53035;
+      background: #fff7f7;
+    }
+
+    .file-label input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .photo-name {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .preview {
+      display: none;
+      margin-top: 10px;
+      max-height: 300px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7faf8;
+    }
+
+    .preview.show { display: block; }
+
+    .preview img {
+      display: block;
+      width: 100%;
+      min-width: 520px;
+      height: auto;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 124px;
+      resize: vertical;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--ink);
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.45;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quick button {
+      border-radius: 10px;
+      min-height: 46px;
+    }
+
+    .stake {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      height: 48px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 0 12px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+      outline: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      min-height: 76px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .advice {
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      padding: 15px;
+      background: var(--soft-gold);
+    }
+
+    .advice.go { background: var(--soft-green); }
+    .advice.stop { background: var(--soft-red); }
+
+    .advice strong {
+      display: block;
+      font-size: 25px;
+      line-height: 1.2;
+    }
+
+    .advice p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 8px;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .road {
+      display: grid;
+      grid-template-columns: repeat(18, 32px);
+      grid-auto-rows: 32px;
+      max-width: 100%;
+      overflow: auto;
+      border-left: 2px solid var(--line);
+      border-top: 2px solid var(--line);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cell {
+      width: 32px;
+      height: 32px;
+      border-right: 2px solid var(--line);
+      border-bottom: 2px solid var(--line);
+      display: grid;
+      place-items: center;
+    }
+
+    .mark {
+      width: 25px;
+      height: 25px;
+      border: 3px solid currentColor;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .mark.B { color: var(--red); }
+    .mark.P { color: var(--blue); }
+
+    .signals {
+      display: grid;
+      gap: 8px;
+    }
+
+    .signal {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f7faf8;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .signal b { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span>BACCARAT LAB</span>
+        <strong>手机路子分析器</strong>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>拍照读取</h2>
+        <div class="photo-actions">
+          <label class="file-label">
+            上传照片
+            <input id="photoInput" type="file" accept="image/*" />
+          </label>
+          <button id="readPhoto" class="primary" type="button">读取照片</button>
+          <button id="removePhoto" type="button">移除照片</button>
+          <button id="clearInput" class="danger" type="button">清空路子</button>
+        </div>
+        <div id="photoName" class="photo-name">未上传照片</div>
+        <div id="preview" class="preview">
+          <img id="photoPreview" alt="路子照片" />
+        </div>
+
+        <label for="roadInput">识别后可手动修正：闲 X，庄 O；按三行三珠路填写</label>
+        <textarea id="roadInput" spellcheck="false"></textarea>
+
+        <div class="quick">
+          <button id="addB" type="button">加庄 O</button>
+          <button id="addP" type="button">加闲 X</button>
+          <button id="undo" type="button">撤销</button>
+          <button id="analyze" class="primary" type="button">分析</button>
+        </div>
+
+        <div class="stake">
+          <label for="mainBet">庄注</label>
+          <input id="mainBet" type="number" min="100" step="50" value="100" />
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="stats">
+          <div class="stat"><strong id="total">0</strong><span>有效口</span></div>
+          <div class="stat"><strong id="bankerCount">0</strong><span>庄</span></div>
+          <div class="stat"><strong id="playerCount">0</strong><span>闲</span></div>
+          <div class="stat"><strong id="lastPattern">-</strong><span>最近4口</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div id="advice" class="advice">
+          <strong>等待照片</strong>
+          <p>上传你手写的三珠路照片，点读取照片，再检查一下识别结果。</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <span>复盘大路</span>
+          <span id="roadCount">0口</span>
+        </div>
+        <div id="bigRoad" class="road"></div>
+
+        <div class="section-head">
+          <span>最近信号</span>
+          <span id="signalCount">0个</span>
+        </div>
+        <div id="signals" class="signals"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const els = {
+      photoInput: document.getElementById("photoInput"),
+      photoPreview: document.getElementById("photoPreview"),
+      photoName: document.getElementById("photoName"),
+      preview: document.getElementById("preview"),
+      input: document.getElementById("roadInput"),
+      mainBet: document.getElementById("mainBet"),
+      total: document.getElementById("total"),
+      bankerCount: document.getElementById("bankerCount"),
+      playerCount: document.getElementById("playerCount"),
+      lastPattern: document.getElementById("lastPattern"),
+      advice: document.getElementById("advice"),
+      bigRoad: document.getElementById("bigRoad"),
+      roadCount: document.getElementById("roadCount"),
+      signals: document.getElementById("signals"),
+      signalCount: document.getElementById("signalCount"),
+    };
+
+    function parseInput(text) {
+      const lines = text.toUpperCase().split(/\n+/).map(line => line.replace(/[^XO]/g, "")).filter(Boolean);
+      if (lines.length >= 2) {
+        const seq = [];
+        const max = Math.max(...lines.map(line => line.length));
+        for (let col = 0; col < max; col += 1) {
+          for (let row = 0; row < lines.length; row += 1) {
+            const char = lines[row][col];
+            if (char === "O" || char === "X") seq.push(char === "O" ? "B" : "P");
+          }
+        }
+        return seq;
+      }
+      return (lines[0] || "").split("").map(char => char === "O" ? "B" : "P");
+    }
+
+    function sideText(side) {
+      return side === "B" ? "庄" : "闲";
+    }
+
+    function lastN(seq, n) {
+      return seq.slice(-n);
+    }
+
+    function countSide(seq, side) {
+      return seq.filter(item => item === side).length;
+    }
+
+    function lastTwo(seq, side) {
+      return seq.length >= 2 && seq[seq.length - 1] === side && seq[seq.length - 2] === side;
+    }
+
+    function dragonAmount(mainBet) {
+      return Math.max(5, Math.ceil((mainBet / 40) / 5) * 5);
+    }
+
+    function getAdvice(seq, mainBet) {
+      const last4 = lastN(seq, 4);
+      const p4 = countSide(last4, "P");
+      const dragon = dragonAmount(mainBet);
+      if (seq.length < 2) return ["pause", "继续等", "有效口太少，先不要下注。"];
+      if (lastTwo(seq, "P")) return ["stop", "暂停：刚出闲闲", "连续两口闲，按你的规则暂停，等重新出现庄庄。"];
+      if (p4 >= 2) return ["pause", "谨慎：最近4口有2闲", "闲的干扰偏多，稳健打法继续等庄庄确认。"];
+      if (lastTwo(seq, "B")) return ["go", "可进场：庄庄切入", `下一口可打庄。庄注 ${mainBet}，龙注 ${dragon}，合计 ${mainBet + dragon}。赢500停，亏3000停。`];
+      return ["pause", "等待庄庄", "当前不是安全切入点，先不下注。"];
+    }
+
+    function buildBigRoad(seq, rows = 8, cols = 18) {
+      const grid = Array.from({ length: rows }, () => Array.from({ length: cols }, () => ""));
+      let col = 0;
+      let row = 0;
+      let last = "";
+      seq.forEach(side => {
+        if (!last) {
+          col = 0;
+          row = 0;
+        } else if (side === last) {
+          if (row < rows - 1 && !grid[row + 1][col]) row += 1;
+          else col += 1;
+        } else {
+          col += 1;
+          row = 0;
+        }
+        if (col >= cols) {
+          for (let r = 0; r < rows; r += 1) grid[r].shift();
+          for (let r = 0; r < rows; r += 1) grid[r].push("");
+          col = cols - 1;
+        }
+        grid[row][col] = side;
+        last = side;
+      });
+      return grid;
+    }
+
+    function renderRoad(seq) {
+      els.bigRoad.innerHTML = "";
+      buildBigRoad(seq).forEach(row => {
+        row.forEach(side => {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (side) {
+            const mark = document.createElement("div");
+            mark.className = `mark ${side}`;
+            mark.textContent = sideText(side);
+            cell.appendChild(mark);
+          }
+          els.bigRoad.appendChild(cell);
+        });
+      });
+    }
+
+    function renderSignals(seq) {
+      const out = [];
+      for (let i = 1; i < seq.length; i += 1) {
+        const seen = seq.slice(0, i + 1);
+        const last4 = lastN(seen, 4);
+        if (lastTwo(seen, "P")) out.push([i + 1, "暂停", "出现闲闲，下一口暂停。"]);
+        else if (last4.length === 4 && countSide(last4, "P") >= 2) out.push([i + 1, "观察", "最近4口有2闲，偏谨慎。"]);
+        else if (lastTwo(seen, "B")) out.push([i + 1, "进场", "出现庄庄，下一口可打庄。"]);
+      }
+      els.signalCount.textContent = `${out.slice(-8).length}个`;
+      els.signals.innerHTML = "";
+      out.slice(-8).reverse().forEach(item => {
+        const el = document.createElement("div");
+        el.className = "signal";
+        el.innerHTML = `<span>第${item[0]}口</span><span><b>${item[1]}</b>：${item[2]}</span>`;
+        els.signals.appendChild(el);
+      });
+      if (!out.length) els.signals.innerHTML = `<div class="signal"><span>-</span><span>还没有明显信号。</span></div>`;
+    }
+
+    function analyze() {
+      const seq = parseInput(els.input.value);
+      const mainBet = Math.max(100, Number(els.mainBet.value) || 100);
+      const [type, title, body] = getAdvice(seq, mainBet);
+      els.total.textContent = seq.length;
+      els.bankerCount.textContent = countSide(seq, "B");
+      els.playerCount.textContent = countSide(seq, "P");
+      els.lastPattern.textContent = lastN(seq, 4).map(sideText).join("") || "-";
+      els.roadCount.textContent = `${seq.length}口`;
+      els.advice.className = `advice ${type === "go" ? "go" : type === "stop" ? "stop" : ""}`;
+      els.advice.innerHTML = `<strong>${title}</strong><p>${body}</p>`;
+      renderRoad(seq);
+      renderSignals(seq);
+    }
+
+    function imageToLines(img) {
+      const maxWidth = 1000;
+      const scale = Math.min(1, maxWidth / img.naturalWidth);
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      const dark = new Uint8Array(w * h);
+      for (let i = 0; i < dark.length; i += 1) {
+        const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+        if (r * .299 + g * .587 + b * .114 < 150) dark[i] = 1;
+      }
+
+      const seen = new Uint8Array(w * h);
+      const parts = [];
+      const stack = [];
+      for (let s = 0; s < dark.length; s += 1) {
+        if (!dark[s] || seen[s]) continue;
+        let minX = w, minY = h, maxX = 0, maxY = 0, area = 0;
+        stack.length = 0;
+        stack.push(s);
+        seen[s] = 1;
+        while (stack.length) {
+          const p = stack.pop();
+          const x = p % w, y = Math.floor(p / w);
+          area += 1;
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+          for (const n of [p - 1, p + 1, p - w, p + w]) {
+            if (n < 0 || n >= dark.length) continue;
+            if ((n === p - 1 && x === 0) || (n === p + 1 && x === w - 1)) continue;
+            if (dark[n] && !seen[n]) {
+              seen[n] = 1;
+              stack.push(n);
+            }
+          }
+        }
+        const bw = maxX - minX + 1, bh = maxY - minY + 1;
+        const fill = area / (bw * bh);
+        const aspect = bw / bh;
+        if (area > 35 && bw > 10 && bh > 10 && bw < w * .18 && bh < h * .45 && aspect > .35 && aspect < 2.4 && fill > .025 && fill < .7) {
+          parts.push({ minX, minY, maxX, maxY, bw, bh, area, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 });
+        }
+      }
+
+      if (parts.length < 3) return [];
+      const usable = parts.sort((a, b) => b.area - a.area).slice(0, 80);
+      const ys = usable.map(p => p.cy).sort((a, b) => a - b);
+      const seeds = [ys[Math.floor(ys.length * .18)], ys[Math.floor(ys.length * .5)], ys[Math.floor(ys.length * .82)]].sort((a, b) => a - b);
+      for (let pass = 0; pass < 8; pass += 1) {
+        const groups = [[], [], []];
+        usable.forEach(p => {
+          let best = 0, dist = Math.abs(p.cy - seeds[0]);
+          for (let i = 1; i < 3; i += 1) {
+            const d = Math.abs(p.cy - seeds[i]);
+            if (d < dist) { best = i; dist = d; }
+          }
+          groups[best].push(p);
+        });
+        groups.forEach((group, i) => {
+          if (group.length) seeds[i] = group.reduce((sum, p) => sum + p.cy, 0) / group.length;
+        });
+      }
+
+      const symbols = usable.map(p => {
+        let row = 0, dist = Math.abs(p.cy - seeds[0]);
+        for (let i = 1; i < 3; i += 1) {
+          const d = Math.abs(p.cy - seeds[i]);
+          if (d < dist) { row = i; dist = d; }
+        }
+        let center = 0, total = 0;
+        for (let y = Math.floor(p.minY + p.bh * .32); y <= Math.ceil(p.minY + p.bh * .68); y += 1) {
+          for (let x = Math.floor(p.minX + p.bw * .32); x <= Math.ceil(p.minX + p.bw * .68); x += 1) {
+            total += 1;
+            if (dark[y * w + x]) center += 1;
+          }
+        }
+        return { row, x: p.cx, char: total && center / total > .13 ? "X" : "O" };
+      });
+
+      const rows = [[], [], []];
+      symbols.sort((a, b) => a.row - b.row || a.x - b.x).forEach(s => rows[s.row].push(s));
+      return rows.map(row => row.map(s => s.char).join("")).filter(Boolean);
+    }
+
+    function readPhoto() {
+      if (!els.photoPreview.naturalWidth) {
+        els.photoName.textContent = "请先上传照片";
+        return;
+      }
+      const lines = imageToLines(els.photoPreview);
+      if (!lines.length) {
+        els.photoName.textContent = "没读清楚，请拍正一点再试";
+        return;
+      }
+      els.input.value = lines.join("\n");
+      els.photoName.textContent = `已读取：${lines.join(" / ")}`;
+      analyze();
+    }
+
+    function addSymbol(char) {
+      els.input.value = `${els.input.value}${char}`;
+      analyze();
+    }
+
+    els.photoInput.addEventListener("change", () => {
+      const file = els.photoInput.files && els.photoInput.files[0];
+      if (!file) return;
+      els.photoPreview.src = URL.createObjectURL(file);
+      els.preview.classList.add("show");
+      els.photoName.textContent = file.name;
+    });
+    document.getElementById("readPhoto").addEventListener("click", readPhoto);
+    document.getElementById("removePhoto").addEventListener("click", () => {
+      els.photoInput.value = "";
+      els.photoPreview.removeAttribute("src");
+      els.preview.classList.remove("show");
+      els.photoName.textContent = "未上传照片";
+    });
+    document.getElementById("clearInput").addEventListener("click", () => {
+      els.input.value = "";
+      analyze();
+    });
+    document.getElementById("addB").addEventListener("click", () => addSymbol("O"));
+    document.getElementById("addP").addEventListener("click", () => addSymbol("X"));
+    document.getElementById("undo").addEventListener("click", () => {
+      els.input.value = els.input.value.replace(/[XO][^XO]*$/i, "");
+      analyze();
+    });
+    document.getElementById("analyze").addEventListener("click", analyze);
+    els.input.addEventListener("input", analyze);
+    els.mainBet.addEventListener("input", analyze);
+    analyze();
+  </script>
+</body>
+</html>
